@@ -6,6 +6,7 @@ addopts = "-ra"
 [tool.ruff]
 line-length = 120
 target-version = "py311"
+extend-exclude = [".github/skills"]  # Bundled upstream skills have their own conventions.
 
 [tool.ruff.lint]
 select = ["F", "E", "W", "I", "B"]
