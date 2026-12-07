@@ -21,13 +21,20 @@ Applies to Traceable block decomposition and to Procedure charts. A plain Tree d
 
 For `<svg data-diagram="procedure-chart">`, include each block's authored `data-proc-*` attributes in a nested `procedure` object (drop only the prefix). Include a separate top-level `connectors` array in document order: `id` from `data-proc-connector-id`, `kind` from `data-proc-connector`, `from` and `to` from the activity IDs, and `artifact` from `data-proc-artifact` when supplied. This includes flows, custody handoffs, and information take-offs; illustrative trace events are not blocks or connectors. Do not add these keys to ordinary Tree exports.
 
-In the checkout, a deterministic, validated export of this extension is available without a browser:
+The following command is for the upstream maintainer checkout only; this verifier is not included in the installed skill or this repository. In an upstream checkout, write to a temporary file and replace the sidecar only after the export succeeds:
 
 ```sh
-python3 scripts/verify-procedure-chart.py --registry path/to/chart.html > path/to/chart.registry.json
+sidecar=path/to/chart.registry.json
+tmp=$(mktemp "${sidecar}.XXXXXX")
+if python3 scripts/verify-procedure-chart.py --registry path/to/chart.html > "$tmp"; then
+  mv "$tmp" "$sidecar"
+else
+  rm -f "$tmp"
+  exit 1
+fi
 ```
 
-That CLI refuses an invalid chart rather than projecting it; it returns `source`, `blocks`, and `connectors`. Use a new output path (or stage the result before replacing a good sidecar).
+That CLI refuses an invalid chart rather than projecting it; it returns `source`, `blocks`, and `connectors`. In an installed session, manually collect the declared block and connector attributes in document order and assemble the same JSON shape. Check that IDs and parent references are preserved and that the JSON parses before replacing an existing sidecar; keep the draft in a temporary file until those checks pass.
 
 ## JSON schema
 
@@ -76,14 +83,14 @@ No other keys for ordinary Tree diagrams, and no generation timestamp: the regis
 ## Edge cases
 
 - **No `data-block-id` attributes anywhere in the source**: refuse and tell the user; don't write an empty `{"blocks": []}` file. This is very likely `--registry` requested on a diagram that doesn't use the pattern at all — say so.
-- **Duplicate `data-block-id` values**: emit every matching entry in document order; don't deduplicate or pick one. A duplicate ID is a correctness problem for `scripts/verify-block-registry.py` to catch, not for export to silently resolve.
-- **`data-block-parent` pointing at an ID absent from the file, or a parent cycle**: emit the data exactly as authored, including the broken or cyclic reference. Same reasoning as duplicates — export mirrors the source; `scripts/verify-block-registry.py` is the structural check, and running it is a separate, explicit step, not implied by `--registry` itself.
+- **Duplicate `data-block-id` values**: emit every matching entry in document order; don't deduplicate or pick one. A duplicate ID is a correctness problem for the upstream-only `scripts/verify-block-registry.py` to catch, not for export to silently resolve.
+- **`data-block-parent` pointing at an ID absent from the file, or a parent cycle**: emit the data exactly as authored, including the broken or cyclic reference. Same reasoning as duplicates — export mirrors the source; the upstream-only `scripts/verify-block-registry.py` is the structural check, and running it is a separate, explicit step, not implied by `--registry` itself.
 - **Source is `assets/index.html`** (the gallery): refuse, same as the SVG/PNG path — ask which specific diagram file.
 - **`--registry` combined with `--svg-only` or `--png-only`**: independent outputs — produce the registry JSON in addition to whichever raster/vector format was requested. `--registry` has no interaction with `--scale`; it produces no image.
 
 ## What this never does
 
-- Validates ID uniqueness, parent resolution, or cycles. That's `scripts/verify-block-registry.py` — run it as its own step, not implied by export.
+- Validates ID uniqueness, parent resolution, or cycles. That's the upstream-only `scripts/verify-block-registry.py` — run it as its own step, not implied by export.
 - Correlates a block's metadata against its drawn position or connector geometry. Out of scope for the registry entirely, not just deferred — the JSON is a metadata projection, not a geometry audit.
 - Writes a generation timestamp, tool version, or any inferred metadata. Procedure extensions use the authored attributes above.
 - Modifies the source HTML.

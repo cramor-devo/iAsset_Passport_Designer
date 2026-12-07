@@ -45,7 +45,7 @@ Optional focal cell: `data-focal="true"` on at most one cell.
 
 No `transform`, geometry `style`, or `<style>` rules that move marks.
 
-`scripts/verify-service-blueprint.py` reads these and fails the build when the drawing and the declaration disagree.
+`scripts/verify-service-blueprint.py` is an upstream-maintainer-only checker and is not shipped with installed sessions. Manually check the stage order and shared columns, required cells in every stage, layer order, visibility-line placement and contrast, focal-cell count, and agreement between each cell's declared and printed action.
 
 ### Service-blueprint element pattern
 
@@ -94,7 +94,7 @@ No `transform`, geometry `style`, or `<style>` rules that move marks.
 - **The visibility line is checkable.** It spans the plot, sits in the frontstage/backstage gap, and its stroke clears 3:1 against paper.
 - **Printed text matches `data-name`.** A cell that draws "Retry payment" and declares another action is two stories.
 
-These rules are executable: `scripts/verify-service-blueprint.py` reads the declarations and fails on layer order, visibility, grid, census, focal, budget, printed-label, contrast, or CSS-moved marks. `scripts/test-verify-service-blueprint.py` proves both polarities — the shipped examples pass, and each mutation class above fails with a named finding.
+The upstream maintainer checkout also includes `scripts/test-verify-service-blueprint.py` to exercise the verifier against valid and mutated examples. Neither script is shipped with installed sessions; use the manual checks above and inspect a rendered preview for clipping or unreadable labels.
 
 ## Examples
 

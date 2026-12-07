@@ -19,7 +19,7 @@ def iso(x, y, z, ox, oy):
     return ox + x - y, oy + (x + y) / 2 - z
 ```
 
-Every element is a rounded prism standing on the plate: `r = 0` for walls, furniture, and buildings, `r = w / 2` for a tree canopy. `type-exploded.md` § Projection covers the corner ellipse and the face matrices; `scripts/build-axonometric-plan-examples.py` in the repository builds every shipped example from the same helpers.
+Every element is a rounded prism standing on the plate: `r = 0` for walls, furniture, and buildings, `r = w / 2` for a tree canopy. `type-exploded.md` § Projection covers the corner ellipse and the face matrices; `scripts/build-axonometric-plan-examples.py` belongs to the upstream maintainer checkout and is not included in the installed skill or this repository.
 
 ## Layout conventions
 
@@ -51,7 +51,9 @@ A floor plan can reveal by zone the same way. Give each zone's furniture a `step
 
 ## Metadata contract
 
-`scripts/verify-axonometric-plan.py` reprojects each element from what it declares:
+`scripts/verify-axonometric-plan.py` is an upstream-maintainer-only verifier and is not shipped with installed sessions. Manually verify the projection by applying `iso(x, y, z, ox, oy)` to each declared plate, box, room, and tag point, then compare the resulting SVG coordinates with the drawing. Check plate bounds and box heights, tag placement and text, and the paint order against the depth rule above.
+
+The verifier reprojects each element from what it declares:
 
 - The figure: one `<g data-axo-plan data-origin="ox oy">`.
 - The plate: one `<g data-plate data-rect="x0 y0 x1 y1 r" data-z="0" data-t="t">`.

@@ -24,7 +24,7 @@ Each row is a `<g data-trace-row="REQ-ID" data-trace-source="source reference">`
 - one `satisfies` relationship from design to requirement, or an explicit missing relationship;
 - one `verifies` relationship from test to requirement, or an explicit missing relationship.
 
-Relationships use `data-trace-rel`, `data-trace-from`, and `data-trace-to`. A missing relationship uses `data-trace-missing="true"` and `data-trace-to` with no `data-trace-from`. The row ID and printed ID must agree. Every endpoint must be an authored ID in the same SVG. An ID is not evidence that the relationship is true; the source reference and visible label are still required. `scripts/verify-requirement-traceability.py` checks the structural contract for the shipped examples.
+Relationships use `data-trace-rel`, `data-trace-from`, and `data-trace-to`. A missing relationship uses `data-trace-missing="true"` and `data-trace-to` with no `data-trace-from`. The row ID and printed ID must agree. Every endpoint must be an authored ID in the same SVG. An ID is not evidence that the relationship is true; the source reference and visible label are still required. `scripts/verify-requirement-traceability.py` is an upstream-maintainer-only checker and is not shipped with installed sessions. Manually confirm unique authored IDs, matching printed and row IDs, valid endpoints for every present relationship, and source references and labels that support each claim.
 
 ## Complexity budget
 
